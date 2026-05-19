@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentryLog — Mini SIEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▰</span>
+      <span class="brand-name">SENTRY<span class="dim">LOG</span></span>
+      <span class="brand-sub">v0.1 · mini SIEM</span>
+    </div>
+    <div class="header-actions">
+      <button id="ingest-btn" class="btn btn-primary">
+        <span class="btn-icon">↻</span> Load sample data
+      </button>
+      <button id="scan-btn" class="btn btn-ghost">Re-scan</button>
+      <button id="reset-btn" class="btn btn-ghost danger">Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="overview">Overview</button>
+    <button class="tab" data-view="alerts">Alerts <span class="badge" id="alerts-badge">0</span></button>
+    <button class="tab" data-view="events">Events <span class="badge" id="events-badge">0</span></button>
+    <button class="tab" data-view="rules">Detection Rules</button>
+  </nav>
+
+  <main>
+
+    <!-- ============== Overview ============== -->
+    <section class="view active" id="view-overview">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Events ingested</div>
+          <div class="kpi-value" id="kpi-events">0</div>
+          <div class="kpi-sub" id="kpi-events-sub">across 0 sources</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total alerts</div>
+          <div class="kpi-value" id="kpi-alerts">0</div>
+          <div class="kpi-sub">across 7 detection rules</div>
+        </div>
+        <div class="kpi kpi-crit">
+          <div class="kpi-label">Critical findings</div>
+          <div class="kpi-value" id="kpi-critical">0</div>
+          <div class="kpi-sub">requires immediate response</div>
+        </div>
+        <div class="kpi kpi-high">
+          <div class="kpi-label">High severity</div>
+          <div class="kpi-value" id="kpi-high">0</div>
+          <div class="kpi-sub">escalate within 1 hour</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Alert mix by severity</h3>
+            <div class="panel-sub" id="severity-total">—</div>
+          </div>
+          <div class="severity-bars" id="severity-bars">
+            <div class="empty-state">Load sample data to populate the dashboard.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Top source IPs</h3>
+            <div class="panel-sub">by event volume</div>
+          </div>
+          <table class="data-table" id="top-ips-table">
+            <thead>
+              <tr><th>IP</th><th>Country</th><th class="num">Events</th></tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="empty-row">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Rules fired</h3>
+            <div class="panel-sub">most-frequent first</div>
+          </div>
+          <table class="data-table" id="rules-fired-table">
+            <thead>
+              <tr><th>Rule</th><th>Severity</th><th class="num">Count</th></tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="empty-row">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== Alerts ============== -->
+    <section class="view" id="view-alerts">
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="chip active" data-severity="">All</button>
+        <button class="chip chip-critical" data-severity="critical">Critical</button>
+        <button class="chip chip-high" data-severity="high">High</button>
+        <button class="chip chip-medium" data-severity="medium">Medium</button>
+        <button class="chip chip-low" data-severity="low">Low</button>
+      </div>
+      <div id="alerts-list" class="alerts-list">
+        <div class="empty-state">No alerts yet. Click <strong>Load sample data</strong> in the header.</div>
+      </div>
+    </section>
+
+    <!-- ============== Events ============== -->
+    <section class="view" id="view-events">
+      <div class="filter-bar">
+        <span class="filter-label">Source:</span>
+        <button class="chip active" data-source="">All</button>
+        <button class="chip" data-source="auth_log">auth.log</button>
+        <button class="chip" data-source="access_log">access.log</button>
+        <button class="chip" data-source="windows_event">Windows Event</button>
+      </div>
+      <div class="events-shell">
+        <table class="data-table events-table" id="events-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Source</th>
+              <th>User</th>
+              <th>IP</th>
+              <th>Action</th>
+              <th>Outcome</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" class="empty-row">No events ingested yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============== Rules ============== -->
+    <section class="view" id="view-rules">
+      <div id="rules-list" class="rules-list">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alert drill-down modal -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="modal-rule">—</div>
+          <h2 id="modal-title">—</h2>
+        </div>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modal-meta"></div>
+        <div class="modal-description" id="modal-description"></div>
+        <div class="modal-section-title">Related events</div>
+        <div class="modal-events" id="modal-events"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bottombar">
+    <span>SentryLog · log-based threat detection · 7 rules loaded</span>
+    <span class="dim">MITRE ATT&CK aligned</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "_comment": "Tiny offline IP->country lookup. Real SIEMs use MaxMind GeoLite2 here. Each entry is a /16 or /24 prefix mapped to ISO country code.",
+  "prefixes": [
+    {"cidr": "192.168.0.0/16", "country": "RFC1918", "note": "private range"},
+    {"cidr": "10.0.0.0/8",     "country": "RFC1918", "note": "private range"},
+    {"cidr": "172.16.0.0/12",  "country": "RFC1918", "note": "private range"},
+    {"cidr": "127.0.0.0/8",    "country": "LOCAL",   "note": "loopback"},
+    {"cidr": "185.220.101.0/24", "country": "DE", "note": "Tor exit node range"},
+    {"cidr": "41.215.118.0/24",  "country": "KE", "note": "Kenya - Safaricom"},
+    {"cidr": "91.240.118.0/24",  "country": "RU", "note": "known scanner ASN"},
+    {"cidr": "8.8.8.0/24",       "country": "US", "note": "Google DNS"},
+    {"cidr": "1.1.1.0/24",       "country": "US", "note": "Cloudflare DNS"}
+  ]
+}
